@@ -1,0 +1,48 @@
+<?php
+
+use App\Http\Controllers\BookController;
+use App\Http\Controllers\FavoriteController;
+use App\Http\Controllers\GenreController;
+use App\Http\Controllers\RankingController;
+use App\Http\Controllers\ReviewController;
+use Illuminate\Support\Facades\Route;
+
+// トップページ（書籍一覧へリダイレクト）
+Route::get('/', function () {
+    return redirect()->route('books.index');
+});
+
+// 認証必須のルート（/books/create を /books/{book} より先に定義する）
+Route::middleware('auth')->group(function () {
+    // 書籍管理（作成・編集・削除）
+    Route::resource('books', BookController::class)->only([
+        'create',
+        'store',
+        'edit',
+        'update',
+        'destroy'
+    ]);
+
+    // ジャンル管理（全7アクション）
+    Route::resource('genres', GenreController::class);
+
+    // レビュー管理（投稿・編集・更新・削除）
+    Route::post('/books/{book}/reviews', [ReviewController::class, 'store'])->name('reviews.store');
+    Route::get('/reviews/{review}/edit', [ReviewController::class, 'edit'])->name('reviews.edit');
+    Route::put('/reviews/{review}', [ReviewController::class, 'update'])->name('reviews.update');
+    Route::delete('/reviews/{review}', [ReviewController::class, 'destroy'])->name('reviews.destroy');
+
+    // レビューいいね（トグル）
+    Route::post('/reviews/{review}/like', [ReviewController::class, 'like'])->name('reviews.like');
+
+    // お気に入り（一覧・トグル）
+    Route::get('/favorites', [FavoriteController::class, 'index'])->name('favorites.index');
+    Route::post('/books/{book}/favorites', [FavoriteController::class, 'toggle'])->name('favorites.toggle');
+});
+
+// 公開ルート（ゲストも閲覧可能）
+Route::resource('books', BookController::class)->only([
+    'index',
+    'show'
+]);
+Route::get('/ranking', [RankingController::class, 'index'])->name('ranking.index');
