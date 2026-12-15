@@ -23,8 +23,8 @@ Route::middleware('auth')->group(function () {
         'destroy'
     ]);
 
-    // ジャンル管理（全7アクション）
-    Route::resource('genres', GenreController::class);
+    // ジャンル管理（一覧・作成・編集・削除）
+    Route::resource('genres', GenreController::class)->except(['show']);
 
     // レビュー管理（投稿・編集・更新・削除）
     Route::post('/books/{book}/reviews', [ReviewController::class, 'store'])->name('reviews.store');
@@ -43,6 +43,9 @@ Route::middleware('auth')->group(function () {
 // 公開ルート（ゲストも閲覧可能）
 Route::resource('books', BookController::class)->only([
     'index',
+    'show'
+]);
+Route::resource('genres', GenreController::class)->only([
     'show'
 ]);
 Route::get('/ranking', [RankingController::class, 'index'])->name('ranking.index');
