@@ -4,10 +4,15 @@ namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
 
+/**
+ * ユーザーモデル
+ */
 class User extends Authenticatable
 {
     use HasApiTokens, HasFactory, Notifiable;
@@ -43,25 +48,43 @@ class User extends Authenticatable
         'password' => 'hashed',
     ];
 
-    public function books()
+    /**
+     * ユーザーが登録した書籍一覧
+     *
+     * @return HasMany<Book>
+     */
+    public function books(): HasMany
     {
         return $this->hasMany(Book::class);
     }
 
-    public function reviews()
+    /**
+     * ユーザーが投稿したレビュー一覧
+     *
+     * @return HasMany<Review>
+     */
+    public function reviews(): HasMany
     {
         return $this->hasMany(Review::class);
     }
 
-    public function favoriteBooks()
+    /**
+     * ユーザーがお気に入り登録した書籍一覧
+     *
+     * @return BelongsToMany<Book>
+     */
+    public function favoriteBooks(): BelongsToMany
     {
         return $this->belongsToMany(Book::class, 'favorites')->withTimestamps();
     }
 
-    public function likedReviews()
+    /**
+     * ユーザーがいいねしたレビュー一覧
+     *
+     * @return BelongsToMany<Review>
+     */
+    public function likedReviews(): BelongsToMany
     {
         return $this->belongsToMany(Review::class, 'review_likes')->withTimestamps();
     }
-
-
 }

@@ -6,11 +6,21 @@ use App\Http\Requests\StoreBookRequest;
 use App\Http\Requests\UpdateBookRequest;
 use App\Models\Book;
 use App\Models\Genre;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\View\View;
 
+/**
+ * 書籍管理コントローラー
+ */
 class BookController extends Controller
 {
-    public function index()
+    /**
+     * 書籍一覧画面を表示
+     *
+     * @return View
+     */
+    public function index(): View
     {
         $books = Book::with(['genres'])
             ->withAvg('reviews', 'rating')
@@ -20,14 +30,25 @@ class BookController extends Controller
         return view('books.index', compact('books'));
     }
 
-    public function create()
+    /**
+     * 書籍登録画面を表示
+     *
+     * @return View
+     */
+    public function create(): View
     {
         $genres = Genre::all();
 
         return view('books.create', compact('genres'));
     }
 
-    public function store(StoreBookRequest $request)
+    /**
+     * 書籍を新規登録
+     *
+     * @param  StoreBookRequest  $request
+     * @return RedirectResponse
+     */
+    public function store(StoreBookRequest $request): RedirectResponse
     {
         $validated = $request->validated();
         $genreIds = $validated['genres'];
@@ -43,14 +64,26 @@ class BookController extends Controller
             ->with('success', '書籍を登録しました。');
     }
 
-    public function show(Book $book)
+    /**
+     * 書籍詳細画面を表示
+     *
+     * @param  Book  $book
+     * @return View
+     */
+    public function show(Book $book): View
     {
         $book->load(['genres', 'user', 'reviews.user', 'reviews.likedByUsers']);
 
         return view('books.show', compact('book'));
     }
 
-    public function edit(Book $book)
+    /**
+     * 書籍編集画面を表示
+     *
+     * @param  Book  $book
+     * @return View
+     */
+    public function edit(Book $book): View
     {
         $this->authorize('update', $book);
 
@@ -59,7 +92,14 @@ class BookController extends Controller
         return view('books.edit', compact('book', 'genres'));
     }
 
-    public function update(UpdateBookRequest $request, Book $book)
+    /**
+     * 書籍情報を更新
+     *
+     * @param  UpdateBookRequest  $request
+     * @param  Book  $book
+     * @return RedirectResponse
+     */
+    public function update(UpdateBookRequest $request, Book $book): RedirectResponse
     {
         $this->authorize('update', $book);
 
@@ -75,7 +115,13 @@ class BookController extends Controller
             ->with('success', '書籍情報を更新しました。');
     }
 
-    public function destroy(Book $book)
+    /**
+     * 書籍を削除
+     *
+     * @param  Book  $book
+     * @return RedirectResponse
+     */
+    public function destroy(Book $book): RedirectResponse
     {
         $this->authorize('delete', $book);
 

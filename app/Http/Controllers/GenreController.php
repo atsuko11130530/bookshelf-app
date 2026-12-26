@@ -5,22 +5,43 @@ namespace App\Http\Controllers;
 use App\Http\Requests\StoreGenreRequest;
 use App\Http\Requests\UpdateGenreRequest;
 use App\Models\Genre;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\View\View;
 
+/**
+ * ジャンル管理コントローラー
+ */
 class GenreController extends Controller
 {
-    public function index()
+    /**
+     * ジャンル一覧画面を表示
+     *
+     * @return View
+     */
+    public function index(): View
     {
         $genres = Genre::withCount('books')->orderBy('id')->get();
 
         return view('genres.index', compact('genres'));
     }
 
-    public function create()
+    /**
+     * ジャンル登録画面を表示
+     *
+     * @return View
+     */
+    public function create(): View
     {
         return view('genres.create');
     }
 
-    public function store(StoreGenreRequest $request)
+    /**
+     * ジャンルを新規登録
+     *
+     * @param  StoreGenreRequest  $request
+     * @return RedirectResponse
+     */
+    public function store(StoreGenreRequest $request): RedirectResponse
     {
         Genre::create($request->validated());
 
@@ -29,7 +50,13 @@ class GenreController extends Controller
             ->with('success', 'ジャンルを作成しました。');
     }
 
-    public function show(Genre $genre)
+    /**
+     * ジャンル別の書籍一覧画面を表示
+     *
+     * @param  Genre  $genre
+     * @return View
+     */
+    public function show(Genre $genre): View
     {
         $books = $genre->books()
             ->with('genres')
@@ -39,12 +66,25 @@ class GenreController extends Controller
         return view('genres.show', compact('genre', 'books'));
     }
 
-    public function edit(Genre $genre)
+    /**
+     * ジャンル編集画面を表示
+     *
+     * @param  Genre  $genre
+     * @return View
+     */
+    public function edit(Genre $genre): View
     {
         return view('genres.edit', compact('genre'));
     }
 
-    public function update(UpdateGenreRequest $request, Genre $genre)
+    /**
+     * ジャンルを更新
+     *
+     * @param  UpdateGenreRequest  $request
+     * @param  Genre  $genre
+     * @return RedirectResponse
+     */
+    public function update(UpdateGenreRequest $request, Genre $genre): RedirectResponse
     {
         $genre->update($request->validated());
 
@@ -53,7 +93,13 @@ class GenreController extends Controller
             ->with('success', 'ジャンルを更新しました。');
     }
 
-    public function destroy(Genre $genre)
+    /**
+     * ジャンルを削除
+     *
+     * @param  Genre  $genre
+     * @return RedirectResponse
+     */
+    public function destroy(Genre $genre): RedirectResponse
     {
         if ($genre->books()->exists()) {
             return redirect()

@@ -3,10 +3,19 @@
 namespace App\Http\Controllers;
 
 use App\Models\Book;
+use Illuminate\View\View;
 
+/**
+ * ランキングコントローラー
+ */
 class RankingController extends Controller
 {
-    public function index()
+    /**
+     * ランキング一覧画面を表示
+     *
+     * @return View
+     */
+    public function index(): View
     {
         $rankedBooks = Book::has('reviews')
             ->withCount('reviews') // ← 全書籍分のレビュー件数を「まとめて1回」で集計する N+1 対策！

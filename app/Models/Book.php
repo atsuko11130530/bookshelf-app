@@ -4,11 +4,20 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
+/**
+ * 書籍モデル
+ */
 class Book extends Model
 {
     use HasFactory;
 
+    /**
+     * @var array<int, string>
+     */
     protected $fillable = [
         'user_id',
         'title',
@@ -19,26 +28,49 @@ class Book extends Model
         'image_url',
     ];
 
+    /**
+     * @var array<string, string>
+     */
     protected $casts = [
         'published_date' => 'date',
     ];
 
-    public function user()
+    /**
+     * 書籍を登録したユーザー
+     *
+     * @return BelongsTo<User, Book>
+     */
+    public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
     }
 
-    public function genres()
+    /**
+     * 書籍に紐づくジャンル一覧
+     *
+     * @return BelongsToMany<Genre>
+     */
+    public function genres(): BelongsToMany
     {
         return $this->belongsToMany(Genre::class)->withTimestamps();
     }
 
-    public function reviews()
+    /**
+     * 書籍に投稿されたレビュー一覧
+     *
+     * @return HasMany<Review>
+     */
+    public function reviews(): HasMany
     {
         return $this->hasMany(Review::class);
     }
 
-    public function favoritedByUsers()
+    /**
+     * 書籍をお気に入り登録したユーザー一覧
+     *
+     * @return BelongsToMany<User>
+     */
+    public function favoritedByUsers(): BelongsToMany
     {
         return $this->belongsToMany(User::class, 'favorites')->withTimestamps();
     }

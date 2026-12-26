@@ -8,10 +8,22 @@ use App\Http\Requests\Api\V1\StoreBookRequest;
 use App\Http\Requests\Api\V1\UpdateBookRequest;
 use App\Http\Resources\BookResource;
 use App\Models\Book;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Http\Response;
 
+/**
+ * 書籍公開APIコントローラー
+ */
 class BookController extends Controller
 {
-    public function index(IndexBookRequest $request)
+    /**
+     * 書籍一覧を取得
+     *
+     * @param  IndexBookRequest  $request
+     * @return AnonymousResourceCollection
+     */
+    public function index(IndexBookRequest $request): AnonymousResourceCollection
     {
         $query = Book::with(['genres', 'user'])
             ->withCount('reviews')
@@ -42,7 +54,13 @@ class BookController extends Controller
         return BookResource::collection($books);
     }
 
-    public function store(StoreBookRequest $request)
+    /**
+     * 書籍を新規登録
+     *
+     * @param  StoreBookRequest  $request
+     * @return JsonResponse
+     */
+    public function store(StoreBookRequest $request): JsonResponse
     {
         $validated = $request->validated();
         $genreIds = $validated['genres'];
@@ -58,7 +76,13 @@ class BookController extends Controller
             ->setStatusCode(201);
     }
 
-    public function show(Book $book)
+    /**
+     * 書籍詳細を取得
+     *
+     * @param  Book  $book
+     * @return BookResource
+     */
+    public function show(Book $book): BookResource
     {
         $book->load(['genres', 'user', 'reviews.user'])
             ->loadCount('reviews')
@@ -67,7 +91,14 @@ class BookController extends Controller
         return new BookResource($book);
     }
 
-    public function update(UpdateBookRequest $request, Book $book)
+    /**
+     * 書籍情報を更新
+     *
+     * @param  UpdateBookRequest  $request
+     * @param  Book  $book
+     * @return BookResource
+     */
+    public function update(UpdateBookRequest $request, Book $book): BookResource
     {
         $validated = $request->validated();
         $genreIds = $validated['genres'];
@@ -81,7 +112,13 @@ class BookController extends Controller
             ->additional(['message' => '書籍情報を更新しました。']);
     }
 
-    public function destroy(Book $book)
+    /**
+     * 書籍を削除
+     *
+     * @param  Book  $book
+     * @return Response
+     */
+    public function destroy(Book $book): Response
     {
         $book->delete();
 

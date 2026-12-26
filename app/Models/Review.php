@@ -4,11 +4,19 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
+/**
+ * レビューモデル
+ */
 class Review extends Model
 {
     use HasFactory;
 
+    /**
+     * @var array<int, string>
+     */
     protected $fillable = [
         'user_id',
         'book_id',
@@ -16,17 +24,32 @@ class Review extends Model
         'comment',
     ];
 
-    public function user()
+    /**
+     * レビューを投稿したユーザー
+     *
+     * @return BelongsTo<User, Review>
+     */
+    public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
     }
 
-    public function book()
+    /**
+     * レビュー対象の書籍
+     *
+     * @return BelongsTo<Book, Review>
+     */
+    public function book(): BelongsTo
     {
         return $this->belongsTo(Book::class);
     }
 
-    public function likedByUsers()
+    /**
+     * レビューにいいねしたユーザー一覧
+     *
+     * @return BelongsToMany<User>
+     */
+    public function likedByUsers(): BelongsToMany
     {
         return $this->belongsToMany(User::class, 'review_likes')->withTimestamps();
     }

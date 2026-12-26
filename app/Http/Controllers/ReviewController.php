@@ -6,11 +6,24 @@ use App\Http\Requests\StoreReviewRequest;
 use App\Http\Requests\UpdateReviewRequest;
 use App\Models\Book;
 use App\Models\Review;
+use App\Models\User;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\View\View;
 
+/**
+ * レビュー管理コントローラー
+ */
 class ReviewController extends Controller
 {
-    public function store(StoreReviewRequest $request, Book $book)
+    /**
+     * レビューを新規投稿
+     *
+     * @param  StoreReviewRequest  $request
+     * @param  Book  $book
+     * @return RedirectResponse
+     */
+    public function store(StoreReviewRequest $request, Book $book): RedirectResponse
     {
         $validated = $request->validated();
         $validated['user_id'] = Auth::id();
@@ -22,7 +35,13 @@ class ReviewController extends Controller
             ->with('success', 'レビューを投稿しました。');
     }
 
-    public function edit(Review $review)
+    /**
+     * レビュー編集画面を表示
+     *
+     * @param  Review  $review
+     * @return View
+     */
+    public function edit(Review $review): View
     {
         $this->authorize('update', $review);
 
@@ -31,7 +50,14 @@ class ReviewController extends Controller
         return view('reviews.edit', compact('review'));
     }
 
-    public function update(UpdateReviewRequest $request, Review $review)
+    /**
+     * レビューを更新
+     *
+     * @param  UpdateReviewRequest  $request
+     * @param  Review  $review
+     * @return RedirectResponse
+     */
+    public function update(UpdateReviewRequest $request, Review $review): RedirectResponse
     {
         $this->authorize('update', $review);
 
@@ -42,7 +68,13 @@ class ReviewController extends Controller
             ->with('success', 'レビューを更新しました。');
     }
 
-    public function destroy(Review $review)
+    /**
+     * レビューを削除
+     *
+     * @param  Review  $review
+     * @return RedirectResponse
+     */
+    public function destroy(Review $review): RedirectResponse
     {
         $this->authorize('delete', $review);
 
@@ -54,9 +86,15 @@ class ReviewController extends Controller
             ->with('success', 'レビューを削除しました。');
     }
 
-    public function like(Review $review)
+    /**
+     * レビューのいいねを切り替え
+     *
+     * @param  Review  $review
+     * @return RedirectResponse
+     */
+    public function like(Review $review): RedirectResponse
     {
-        /** @var \App\Models\User $user */
+        /** @var User $user */
         $user = Auth::user();
         $user->likedReviews()->toggle($review->id);
 
