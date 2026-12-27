@@ -8,6 +8,7 @@ use App\Models\Review;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
+use Laravel\Sanctum\Sanctum;
 
 class BookApiTest extends TestCase
 {
@@ -84,7 +85,6 @@ class BookApiTest extends TestCase
         $genres = Genre::factory()->count(2)->create();
 
         $payload = [
-            'user_id' => $user->id,
             'title' => 'テスト新規書籍',
             'author' => 'テスト著者',
             'isbn' => '9784000000123',
@@ -92,6 +92,8 @@ class BookApiTest extends TestCase
             'description' => 'テスト説明文',
             'genres' => $genres->pluck('id')->toArray(),
         ];
+
+        Sanctum::actingAs($user);
 
         $response = $this->postJson('/api/v1/books', $payload);
 
@@ -107,11 +109,13 @@ class BookApiTest extends TestCase
 
     public function test_書籍登録で必須項目が不足している場合は422エラーになる(): void
     {
+        $user = User::factory()->create();
+        Sanctum::actingAs($user);
+
         $response = $this->postJson('/api/v1/books', []);
 
         $response->assertStatus(422)
             ->assertJsonValidationErrors([
-                'user_id',
                 'title',
                 'author',
                 'isbn',
@@ -128,6 +132,8 @@ class BookApiTest extends TestCase
             'isbn' => '9784000000456',
         ]);
         $book->genres()->attach($genre->id);
+
+        Sanctum::actingAs($user);
 
         $updateResponse = $this->putJson("/api/v1/books/{$book->id}", [
             'title' => '更新後のタイトル',
@@ -161,4 +167,52 @@ class BookApiTest extends TestCase
             ->assertJsonPath('data.0.name', '小説')
             ->assertJsonPath('data.0.books_count', 1);
     }
+
+    
+    public function test_未認証で書籍を登録しようとすると401エラーになる(): void
+    {
+        $response = $this->postJson('/api/v1/books', []);
+
+        $response->assertStatus(401)
+            ->assertJson([
+                'error' => '認証が必要です。',
+            ]);
+    }
+
+    public function test_他人の書籍は更新および削除できず403エラーになる(): void
+    {
+        $owner = User::factory()->create();
+        $otherUser = User::factory()->create();
+        $genre = Genre::factory()->create();
+        $book = Book::factory()->create([
+            'user_id' => $owner->id,
+            'isbn' => '9784000000789',
+        ]);
+        $book->genres()->attach($genre->id);
+
+        Sanctum::actingAs($otherUser);
+
+        $updateResponse = $this->putJson("/api/v1/books/{$book->id}", [
+            'title' => '不正更新',
+            'author' => '不正著者',
+            'isbn' => '9784000000789',
+            'published_date' => '2026-12-10',
+            'description' => '不正な説明',
+            'genres' => [$genre->id],
+        ]);
+
+        $updateResponse->assertStatus(403)
+            ->assertJson([
+                'error' => 'この操作を実行する権限がありません。',
+            ]);
+
+        $deleteResponse = $this->deleteJson("/api/v1/books/{$book->id}");
+
+        $deleteResponse->assertStatus(403)
+            ->assertJson([
+                'error' => 'この操作を実行する権限がありません。',
+            ]);
+    }
 }
+
+
