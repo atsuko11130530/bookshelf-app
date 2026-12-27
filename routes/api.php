@@ -10,6 +10,12 @@ Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
 });
 
 Route::prefix('v1')->group(function () {
-    Route::apiResource('books', BookController::class);
+    // 読み取り系（公開）
+    Route::apiResource('books', BookController::class)->only(['index', 'show']);
     Route::get('genres', [GenreController::class, 'index']);
+
+    // 書き込み系（Sanctum トークン認証が必要）
+    Route::middleware('auth:sanctum')->group(function () {
+        Route::apiResource('books', BookController::class)->only(['store', 'update', 'destroy']);
+    });
 });

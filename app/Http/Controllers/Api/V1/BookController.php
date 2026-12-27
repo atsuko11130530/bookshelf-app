@@ -66,6 +66,9 @@ class BookController extends Controller
         $genreIds = $validated['genres'];
         unset($validated['genres']);
 
+        // 認証済みユーザーのIDを自動設定
+        $validated['user_id'] = $request->user()->id;
+
         $book = Book::create($validated);
         $book->genres()->sync($genreIds);
         $book->load(['genres', 'user']);
@@ -100,6 +103,9 @@ class BookController extends Controller
      */
     public function update(UpdateBookRequest $request, Book $book): BookResource
     {
+        // 所有者のみ更新可能（BookPolicy::update）
+        $this->authorize('update', $book);
+
         $validated = $request->validated();
         $genreIds = $validated['genres'];
         unset($validated['genres']);
@@ -120,6 +126,9 @@ class BookController extends Controller
      */
     public function destroy(Book $book): Response
     {
+        // 所有者のみ削除可能（BookPolicy::delete）
+        $this->authorize('delete', $book);
+
         $book->delete();
 
         return response()->noContent();
