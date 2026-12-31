@@ -23,6 +23,9 @@ Route::middleware('auth')->group(function () {
         'destroy'
     ]);
 
+    // ISBN 検索（Google Books API 連携）
+    Route::get('/books/isbn/{isbn}', [BookController::class, 'fetchByIsbn'])->name('books.fetch-isbn');
+
     // ジャンル管理（一覧・作成・編集・削除）
     Route::resource('genres', GenreController::class)->except(['show']);
 
