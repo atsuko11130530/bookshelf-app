@@ -5,7 +5,9 @@ use App\Http\Controllers\FavoriteController;
 use App\Http\Controllers\GenreController;
 use App\Http\Controllers\RankingController;
 use App\Http\Controllers\ReviewController;
+use App\Http\Controllers\ReportController;
 use Illuminate\Support\Facades\Route;
+
 
 // トップページ（書籍一覧へリダイレクト）
 Route::get('/', function () {
@@ -41,6 +43,10 @@ Route::middleware('auth')->group(function () {
     // お気に入り（一覧・トグル）
     Route::get('/favorites', [FavoriteController::class, 'index'])->name('favorites.index');
     Route::post('/books/{book}/favorites', [FavoriteController::class, 'toggle'])->name('favorites.toggle');
+
+    // マイ読書レポート
+    Route::get('/reports', [ReportController::class, 'index'])->name('reports.index');
+
 });
 
 // 公開ルート（ゲストも閲覧可能）
