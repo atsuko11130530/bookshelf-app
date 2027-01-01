@@ -168,17 +168,16 @@ class BookApiTest extends TestCase
             ->assertJsonPath('data.0.books_count', 1);
     }
 
-    
+
     public function test_未認証で書籍を登録しようとすると401エラーになる(): void
     {
         $response = $this->postJson('/api/v1/books', []);
 
         $response->assertStatus(401)
             ->assertJson([
-                'error' => '認証が必要です。',
+                'message' => 'Unauthenticated.',
             ]);
     }
-
     public function test_他人の書籍は更新および削除できず403エラーになる(): void
     {
         $owner = User::factory()->create();
