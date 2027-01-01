@@ -68,7 +68,7 @@ class BookIsbnSearchTest extends TestCase
 
         $response->assertStatus(404)
             ->assertJson([
-                'error' => '該当する書籍が見つかりませんでした。',
+                'error' => '書籍が見つかりませんでした。',
             ]);
     }
 
@@ -93,9 +93,9 @@ class BookIsbnSearchTest extends TestCase
     }
 
     /**
-     * 異常系：Google Books APIがエラーを返した場合は502を返すこと
+     * 異常系：Google Books APIがクォータ超過(429)を返した場合は429を返すこと
      */
-    public function test_returns_502_when_external_api_fails(): void
+    public function test_returns_429_when_api_quota_exceeded(): void
     {
         $user = User::factory()->create();
 
@@ -111,9 +111,68 @@ class BookIsbnSearchTest extends TestCase
         $response = $this->actingAs($user)
             ->getJson(route('books.fetch-isbn', ['isbn' => '9784101010014']));
 
-        $response->assertStatus(502)
+        $response->assertStatus(429)
             ->assertJson([
-                'error' => '書籍情報の取得に失敗しました。しばらくしてから再度お試しください。',
+                'error' => 'Google Books API のクォータを超過しました。.env に GOOGLE_BOOKS_API_KEY を設定してください。',
             ]);
     }
+
+    /**
+     * 異常系：Google Books APIが通信エラーを返した場合は500を返すこと
+     */
+    public function test_returns_500_when_external_api_fails(): void
+    {
+        $user = User::factory()->create();
+
+        Http::fake([
+            'https://www.googleapis.com/books/v1/volumes*' => Http::response([
+                'error' => [
+                    'code' => 500,
+                    'message' => 'Internal Server Error',
+                ],
+            ], 500),
+        ]);
+
+        $response = $this->actingAs($user)
+            ->getJson(route('books.fetch-isbn', ['isbn' => '9784101010014']));
+
+        $response->assertStatus(500)
+            ->assertJson([
+                'error' => 'API通信エラーが発生しました。',
+            ]);
+    }
+
+    /**
+     * 正常系：image_urlが255文字を超える場合はnullを返すこと
+     */
+    public function test_returns_null_when_image_url_exceeds_255_chars(): void
+    {
+        $user = User::factory()->create();
+        $longUrl = 'https://example.com/' . str_repeat('a', 240) . '.jpg';
+
+        Http::fake([
+            'https://www.googleapis.com/books/v1/volumes*' => Http::response([
+                'items' => [
+                    [
+                        'volumeInfo' => [
+                            'title' => 'こころ',
+                            'authors' => ['夏目漱石'],
+                            'imageLinks' => [
+                                'thumbnail' => $longUrl,
+                            ],
+                        ],
+                    ],
+                ],
+            ], 200),
+        ]);
+
+        $response = $this->actingAs($user)
+            ->getJson(route('books.fetch-isbn', ['isbn' => '9784101010014']));
+
+        $response->assertStatus(200)
+            ->assertJson([
+                'image_url' => null,
+            ]);
+    }
+    
 }

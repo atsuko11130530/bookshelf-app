@@ -190,22 +190,34 @@ class BookController extends Controller
             'q' => "isbn:{$cleanIsbn}",
         ]);
 
-        if ($response->failed()) {
+        // クォータ超過（429）
+        if ($response->status() === 429) {
             return response()->json([
-                'error' => '書籍情報の取得に失敗しました。しばらくしてから再度お試しください。',
-            ], 502);
+                'error' => 'Google Books API のクォータを超過しました。.env に GOOGLE_BOOKS_API_KEY を設定してください。',
+            ], 429);
         }
 
-        // 3. 該当書籍があるかチェック
+        // API通信エラー（500）
+        if ($response->failed()) {
+            return response()->json([
+                'error' => 'API通信エラーが発生しました。',
+            ], 500);
+        }
+
+        // 3. 該当書籍があるかチェック（404）
         $items = $response->json('items');
         if (empty($items)) {
             return response()->json([
-                'error' => '該当する書籍が見つかりませんでした。',
+                'error' => '書籍が見つかりませんでした。',
             ], 404);
         }
 
-        // 4. 必要な項目を取り出して返す（※出版日・画像URLの細かいルールは回答後に調整可能）
+        // 4. 必要な項目を取り出して返す（image_url が255文字を超える場合は null）
         $volumeInfo = $items[0]['volumeInfo'] ?? [];
+        $imageUrl = $volumeInfo['imageLinks']['thumbnail'] ?? null;
+        if ($imageUrl !== null && mb_strlen($imageUrl) > 255) {
+            $imageUrl = null;
+        }
 
         return response()->json([
             'title' => $volumeInfo['title'] ?? '',
@@ -213,7 +225,9 @@ class BookController extends Controller
             'isbn' => $cleanIsbn,
             'published_date' => $volumeInfo['publishedDate'] ?? null,
             'description' => $volumeInfo['description'] ?? '',
-            'image_url' => $volumeInfo['imageLinks']['thumbnail'] ?? null,
+            'image_url' => $imageUrl,
         ]);
+        
+        
     }
 }
