@@ -40,23 +40,23 @@ class ReadingPlanReminder extends Notification
 
         [$title, $body] = match ($this->timing) {
             'three_days_before' => [
-                '読書計画の期限が3日後に迫っています',
-                "『{$bookTitle}』の目標日（{$targetDate}）まであと3日です。",
+                '読書計画の期日が近づいています',
+                "「{$bookTitle}」の期日まであと3日です。",
             ],
             'on_due_date' => [
-                '読書計画の期限当日です',
-                "『{$bookTitle}』の目標日（{$targetDate}）は本日です。",
+                '本日は読書計画の期日です',
+                "「{$bookTitle}」の期日当日です。",
             ],
             'three_days_after' => [
-                '読書計画の期限を3日過ぎています',
-                "『{$bookTitle}』の目標日（{$targetDate}）から3日が経過しました。",
+                '読書計画の期日を過ぎています',
+                "「{$bookTitle}」の期日から3日が経過しました。",
             ],
             default => [
                 '読書計画のリマインダー',
-                "『{$bookTitle}』の目標日は {$targetDate} です。",
+                "「{$bookTitle}」の期日は {$targetDate} です。",
             ],
         };
-
+        
         return [
             'reading_plan_id' => $this->readingPlan->id,
             'book_id' => $this->readingPlan->book_id,
