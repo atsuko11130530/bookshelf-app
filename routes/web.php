@@ -3,9 +3,11 @@
 use App\Http\Controllers\BookController;
 use App\Http\Controllers\FavoriteController;
 use App\Http\Controllers\GenreController;
+use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\RankingController;
 use App\Http\Controllers\ReviewController;
 use App\Http\Controllers\ReportController;
+use App\Http\Controllers\ReadingPlanController;
 use Illuminate\Support\Facades\Route;
 
 
@@ -16,6 +18,7 @@ Route::get('/', function () {
 
 // 認証必須のルート（/books/create を /books/{book} より先に定義する）
 Route::middleware('auth')->group(function () {
+
     // 書籍管理（作成・編集・削除）
     Route::resource('books', BookController::class)->only([
         'create',
@@ -46,6 +49,20 @@ Route::middleware('auth')->group(function () {
 
     // マイ読書レポート
     Route::get('/reports', [ReportController::class, 'index'])->name('reports.index');
+
+    // 読書計画
+    Route::patch('/reading-plans/{readingPlan}/complete', [ReadingPlanController::class, 'complete'])
+        ->name('reading-plans.complete');
+    Route::resource('reading-plans', ReadingPlanController::class)
+        ->except(['show']);
+
+    // 通知
+    Route::get('/notifications', [NotificationController::class, 'index'])
+        ->name('notifications.index');
+    Route::post('/notifications/{id}/read', [NotificationController::class, 'markAsRead'])
+        ->name('notifications.read');
+    Route::patch('/notifications/read-all', [NotificationController::class, 'markAllAsRead'])
+        ->name('notifications.read-all');
 
 });
 

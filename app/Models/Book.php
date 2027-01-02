@@ -66,6 +66,17 @@ class Book extends Model
     }
 
     /**
+     * この書籍に紐づく読書計画一覧
+     *
+     * @return HasMany<ReadingPlan>
+     */
+    public function readingPlans(): HasMany
+    {
+        return $this->hasMany(ReadingPlan::class);
+    }
+   
+
+    /**
      * 書籍をお気に入り登録したユーザー一覧
      *
      * @return BelongsToMany<User>
